@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="icon" href="image.png" type="image/png" />
+    <meta name="theme-color" content="#38bdf8" />
+    <title>Resumo – Sistema de Comando em Operações (SCO)</title>
+
+    <script>
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker
+          .register("sw.js")
+          .then(() => console.log("Service Worker registrado"))
+          .catch((err) => console.error("SW erro:", err));
+      }
+    </script>
+
+    <style>
+      :root {
+        --bg: #0f172a;
+        --card: #0b1222f2;
+        --muted: #94a3b8;
+        --text: #e5e7eb;
+        --accent: #38bdf8;
+        --border: #334155;
+      }
+
+      body {
+        margin: 0;
+        background: radial-gradient(
+            1200px 600px at 10% -10%,
+            rgba(56, 189, 248, 0.15),
+            transparent
+          ),
+          radial-gradient(
+            1000px 600px at 120% 20%,
+            rgba(34, 197, 94, 0.12),
+            transparent
+          ),
+          var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+          "Helvetica Neue", Arial;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .container {
+        max-width: 1100px;
+        margin: 24px auto;
+        padding: 0 16px;
+      }
+
+      a:link {
+        text-decoration: none;
+      }
+
+      .btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: #0a1222;
+        color: var(--text);
+        padding: 10px 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: 0.2s;
+        font-weight: 700;
+      }
+
+      .btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      }
+
+      .btn.primary {
+        background: linear-gradient(135deg, #38bdf8, #34d399);
+        border-color: transparent;
+        color: #001018;
+      }
+
+      header {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+
+      header h1 {
+        font-size: 1.5rem;
+        margin: 8px 0;
+      }
+
+      .card {
+        background: var(--card);
+        backdrop-filter: blur(8px);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        padding: 18px;
+        margin-bottom: 20px;
+      }
+
+      h2 {
+        color: var(--accent);
+        margin-top: 0;
+      }
+
+      h3 {
+        margin-bottom: 6px;
+      }
+
+      p {
+        color: var(--text);
+        line-height: 1.45;
+      }
+
+      ul {
+        margin: 8px 0 10px 20px;
+      }
+
+      li {
+        margin-bottom: 6px;
+      }
+
+      .highlight {
+        font-weight: 700;
+        color: var(--accent);
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .footer {
+        margin: 24px 0 40px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        header h1 {
+          font-size: 1.25rem;
+        }
+
+        .container {
+          padding: 0 12px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <header>
+        <h1>🚒 Resumo – Sistema de Comando em Operações (SCO)</h1>
+        <div>
+          <a class="btn primary" href="#">Simulado - SCO</a>
+        </div>
+      </header>
+
+      <!-- 1 -->
+      <section class="card" id="conceito">
+        <h2>1. Conceito e Finalidade do SCO</h2>
+        <p>
+          O <span class="highlight">SCO</span> é um sistema gerencial padronizado
+          utilizado para organizar, comandar e coordenar ações em
+          <strong>situações críticas</strong> ou <strong>desastres</strong>.
+          Garante resposta eficiente, segura e integrada entre várias agências.
+        </p>
+        <ul>
+          <li>Surgiu do ICS norte-americano.</li>
+          <li>
+            Finalidade: reduzir danos, otimizar recursos e melhorar o comando.
+          </li>
+          <li>Aplicável a qualquer tipo de incidente – “todos os riscos”.</li>
+        </ul>
+      </section>
+
+      <!-- 2 -->
+      <section class="card" id="situacoes">
+        <h2>2. Situações Críticas e Desafios</h2>
+        <p>
+          Situações críticas são cenários com <strong>alto risco</strong>,
+          <strong>instabilidade</strong> e <strong>complexidade</strong>, onde a
+          rotina operacional normal não é suficiente.
+        </p>
+        <ul>
+          <li>Comunicação falha entre equipes.</li>
+          <li>Falta de coordenação e duplicidade de esforços.</li>
+          <li>Uso inadequado de recursos.</li>
+          <li>Dificuldade no relacionamento com a mídia.</li>
+        </ul>
+      </section>
+
+      <!-- 3 -->
+      <section class="card" id="principios">
+        <h2>3. Princípios do SCO</h2>
+        <ul>
+          <li>
+            <span class="highlight">Concepção Sistêmica:</span> todas as ações
+            fazem parte de um único sistema integrado.
+          </li>
+          <li>
+            <span class="highlight">Concepção Contingencial:</span> estrutura
+            adaptável ao cenário.
+          </li>
+          <li>
+            <span class="highlight">Para Todos os Riscos:</span> aplicável a
+            qualquer tipo de incidente.
+          </li>
+          <li>
+            <span class="highlight">Terminologia Comum:</span> linguagem
+            padronizada entre equipes.
+          </li>
+          <li>
+            <span class="highlight">Administração por Objetivos:</span> metas
+            claras para o período operacional.
+          </li>
+          <li>
+            <span class="highlight">Comando Único ou Unificado:</span>
+            dependente das agências envolvidas.
+          </li>
+          <li>
+            <span class="highlight">Amplitude de Controle:</span> ideal entre 3
+            e 7 subordinados.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 4 -->
+      <section class="card" id="estrutura">
+        <h2>4. Estrutura Organizacional do SCO</h2>
+        <p>A estrutura é modular e ativada conforme necessidade do incidente.</p>
+
+        <ul>
+          <li>
+            <span class="highlight">Comandante:</span> define objetivos e
+            prioridades.
+          </li>
+
+          <li>
+            <span class="highlight">Staff de Comando:</span>
+            <ul>
+              <li>Oficial de Segurança</li>
+              <li>Oficial de Ligações</li>
+              <li>Oficial de Informações ao Público</li>
+              <li>Secretaria</li>
+            </ul>
+          </li>
+
+          <li>
+            <span class="highlight">Staff Geral:</span>
+            <ul>
+              <li>
+                <strong>Operações:</strong> executa táticas no terreno.
+              </li>
+              <li>
+                <strong>Planejamento:</strong> analisa dados e elabora o PAI.
+              </li>
+              <li>
+                <strong>Logística:</strong> suprimentos, transporte e comunicações.
+              </li>
+              <li>
+                <strong>Administração/Finanças:</strong> custos e contratos.
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </section>
+
+      <!-- 5 -->
+      <section class="card" id="instalacoes">
+        <h2>5. Instalações e Áreas do SCO</h2>
+        <ul>
+          <li>
+            <span class="highlight">Posto de Comando (PC):</span> centro decisório.
+          </li>
+          <li>
+            <span class="highlight">Base de Apoio:</span> logística e suprimentos.
+          </li>
+          <li>
+            <span class="highlight">Acampamento:</span> descanso e alimentação.
+          </li>
+          <li>
+            <span class="highlight">Centro de Informações ao Público:</span> relação com imprensa.
+          </li>
+          <li>
+            <span class="highlight">Helibase e Heliponto:</span> apoio aéreo.
+          </li>
+        </ul>
+
+        <h3>Zonas de Trabalho</h3>
+        <ul>
+          <li>
+            <span class="highlight">Zona Quente:</span> área de maior risco (acesso restrito).
+          </li>
+          <li>
+            <span class="highlight">Zona Morna:</span> transição e descontaminação.
+          </li>
+          <li>
+            <span class="highlight">Zona Fria:</span> área segura, instalações administrativas.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 6 -->
+      <section class="card" id="formularios">
+        <h2>6. Formulários do SCO (ICS)</h2>
+
+        <p>O SCO utiliza formulários padronizados para garantir organização e rastreabilidade.</p>
+
+        <ul>
+          <li>
+            <span class="highlight">ICS 201:</span> briefing inicial e visão geral.
+          </li>
+          <li>
+            <span class="highlight">ICS 202:</span> objetivos para o período operacional.
+          </li>
+          <li>
+            <span class="highlight">ICS 204:</span> designações e táticas.
+          </li>
+          <li>
+            <span class="highlight">ICS 205:</span> plano de comunicações.
+          </li>
+          <li>
+            <span class="highlight">ICS 206:</span> plano médico.
+          </li>
+          <li>
+            <span class="highlight">ICS 207:</span> organograma completo.
+          </li>
+          <li>
+            <span class="highlight">ICS 211:</span> registro de chegada de recursos.
+          </li>
+          <li>
+            <span class="highlight">ICS 215:</span> necessidades de recursos.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 7 -->
+      <section class="card" id="pai">
+        <h2>7. Plano de Ação do Incidente (PAI)</h2>
+        <p>
+          O PAI é o documento que organiza toda a operação para o período
+          operacional.
+        </p>
+        <ul>
+          <li>
+            Nos estágios iniciais pode ser <strong>verbal</strong>.
+          </li>
+          <li>
+            Conforme o incidente cresce, torna-se <strong>formal e escrito</strong>.
+          </li>
+          <li>
+            Elementos: objetivos, táticas, comunicações, segurança e designações.
+          </li>
+        </ul>
+      </section>
+
+      <!-- 8 -->
+      <section class="card" id="boaspraticas">
+        <h2>8. Boas Práticas Operacionais</h2>
+        <ul>
+          <li>Estabeleça o Comando imediatamente.</li>
+          <li>Use terminologia comum.</li>
+          <li>Registre todas as decisões importantes.</li>
+          <li>Priorize segurança sempre.</li>
+          <li>Ative apenas o necessário – organização modular.</li>
+          <li>Mantenha o plano de comunicações atualizado.</li>
+        </ul>
+      </section>
+
+      <!-- Footer -->
+      <div class="footer muted">
+        Resumo baseado nas Aulas 01–05 fornecidas pelo usuário — pronto para estudo e revisão rápida.
+      </div>
+    </div>
+  </body>
+</html>

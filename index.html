@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="image.png" type="image/png" />
+  <title>Simulado - Sistema de Comando em Operações</title>
+  <meta name="theme-color" content="#38bdf8" />
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker
+        .register("sw.js")
+        .then(() => console.log("Service Worker registrado"))
+        .catch((err) => console.error("SW erro:", err));
+    }
+  </script>
+
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #0b1222f2;
+      --muted: #94a3b8;
+      --text: #e5e7eb;
+      --accent: #38bdf8;
+      --ok: #16a34a;
+      --bad: #dc2626;
+      --border: #334155;
+    }
+
+    a:link {
+      text-decoration: none;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 600px at 10% -10%,
+          rgba(56, 189, 248, 0.15),
+          transparent),
+        radial-gradient(1000px 600px at 120% 20%,
+          rgba(34, 197, 94, 0.12),
+          transparent),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu,
+        "Helvetica Neue", Arial;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+
+    header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      margin: 0;
+    }
+
+    .card {
+      background: var(--card);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .panel {
+      padding: 16px;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chip {
+      background: #0b1328;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #0a1222;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s;
+      font-weight: 700;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, #38bdf8, #34d399);
+      border-color: transparent;
+      color: #001018;
+    }
+
+    .q {
+      padding: 16px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .q-title {
+      font-weight: 700;
+    }
+
+    .q-body {
+      margin-top: 8px;
+    }
+
+    .alt {
+      display: block;
+      margin: 0.25rem 0;
+      padding: 0.35rem 0.6rem;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .alt input {
+      margin-right: 0.5rem;
+    }
+
+    .alt.sel {
+      border-color: #1f2937;
+      background: #0f1a33;
+    }
+
+    .status {
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .status.ok {
+      color: var(--ok);
+    }
+
+    .status.bad {
+      color: var(--bad);
+    }
+
+    .ok-bg {
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .bad-bg {
+      background: rgba(220, 38, 38, 0.1);
+      border: 1px solid rgba(220, 38, 38, 0.35);
+    }
+
+    .tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 12px 0 0;
+    }
+
+    .footer {
+      margin: 24px 0 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    details {
+      background: #0b1328;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin: 12px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <h1>📝 Simulado – SCO (50 questões)</h1>
+      <div class="row">
+        <a class="btn primary" href="https://m00nh0rs3.github.io/simulados-cbmmg-2025/index.html">Simulados</a>
+        <span id="score" class="chip">Acertos: 0/0</span>
+        <span id="aproveitamento" class="chip">Aproveitamento: 0%</span>
+      </div>
+    </header>
+
+    <section id="exam" class="card panel">
+      <div class="row" style="justify-content: space-between">
+        <strong>Marque suas respostas e clique em <em>Verificar Tudo</em> ao final
+          para obter o resultado.</strong>
+        <details>
+          <summary>Como funciona</summary>
+          <ul>
+            <li>
+              Responda as questões de múltipla escolha e as questões de
+              verdadeiro/falso.
+            </li>
+            <li>
+              Ao verificar, a questão fica
+              <b style="color: var(--ok)">verde</b> se correta,
+              <b style="color: var(--bad)">vermelha</b> se incorreta e mostra
+              a alternativa certa.
+            </li>
+            <li>Você pode <b>exportar</b> um CSV com resultados.</li>
+          </ul>
+        </details>
+        <div class="row">
+          <button id="btnReset" class="btn">Resetar</button>
+          <button id="btnExport" class="btn">Exportar CSV</button>
+          <a class="btn primary" href="resumo.html">Resumo da Matéria</a>
+        </div>
+      </div>
+      <div id="lista"></div>
+      <button id="btnCheckAll" class="btn primary">Verificar Tudo</button>
+    </section>
+
+    <!-- <p class="footer">&copy; 2025 CFSd Hotel</p> -->
+  </div>
+
+  <script>
+
+    const questoes = [
+      // --- QUESTÕES DE MÚLTIPLA ESCOLHA ---
+
+      {
+        n: 1,
+        enu: "O SCO se baseia em qual princípio para manter coerência entre diferentes instituições atuando no mesmo incidente?",
+        alts: [
+          "Cadeia de incidentes",
+          "Terminologia comum",
+          "Isolamento operacional",
+          "Unidade federativa de comando",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 2,
+        enu: "Segundo o SCO, qual elemento deve ser estabelecido imediatamente ao início de qualquer incidente?",
+        alts: [
+          "O Plano de Ação do Incidente formal escrito",
+          "O Posto de Comando",
+          "A Seção de Administração/Finanças",
+          "O Centro de Informações ao Público",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 3,
+        enu: "O conceito de 'organização modular' no SCO significa que:",
+        alts: [
+          "A estrutura deve sempre ser ativada por completo para evitar falhas",
+          "As funções são ativadas conforme necessidade do incidente",
+          "As seções operam de forma independente e sem supervisão",
+          "Apenas comandos unificados podem ajustar a estrutura",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 4,
+        enu: "A amplitude de controle ideal citada no SCO normalmente varia entre:",
+        alts: ["7 a 12", "1 a 3", "3 a 7", "10 a 15"],
+        correta: "c",
+      },
+
+      {
+        n: 5,
+        enu: "O responsável por monitorar, identificar e mitigar riscos na operação é:",
+        alts: [
+          "Chefe de Planejamento",
+          "Oficial de Segurança",
+          "Comandante da Operação",
+          "Chefe de Logística",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 6,
+        enu: "No SCO, quem tem a autoridade final de decidir os objetivos do incidente?",
+        alts: [
+          "Chefe da Seção de Planejamento",
+          "Comandante da Operação",
+          "Oficial de Ligações",
+          "Coordenador da Base",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 7,
+        enu: "Qual instalação do SCO serve como local central de coordenação tática e decisões?",
+        alts: ["Base de Apoio", "Posto de Comando", "Acampamento", "Zona Morna"],
+        correta: "b",
+      },
+
+      {
+        n: 8,
+        enu: "Zonas Quente, Morna e Fria são organizadas para:",
+        alts: [
+          "Controle do fluxo logístico",
+          "Gerenciamento financeiro",
+          "Segurança e proteção das equipes",
+          "Designação de seções do comando",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 9,
+        enu: "Qual formulário é usado para o briefing inicial e visão geral do incidente?",
+        alts: ["ICS 202", "ICS 201", "ICS 204", "ICS 215"],
+        correta: "b",
+      },
+
+      {
+        n: 10,
+        enu: "O ICS 202 é utilizado para registrar:",
+        alts: [
+          "Os objetivos para o próximo período operacional",
+          "Croqui da área afetada",
+          "Deslocamento dos recursos para o terreno",
+          "Plano de comunicações",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 11,
+        enu: "A administração por objetivos envolve:",
+        alts: [
+          "Criar objetivos vagos para permitir flexibilidade",
+          "Estabelecer metas mensuráveis e claras",
+          "Priorizar demandas logísticas antes das operacionais",
+          "Ativar sempre todas as seções preventivamente",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 12,
+        enu: "A Seção de Planejamento é responsável principalmente por:",
+        alts: [
+          "Operações táticas no terreno",
+          "Analisar informações e desenvolver o PAI",
+          "Comunicar-se com a mídia",
+          "Gerenciar recursos financeiros",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 13,
+        enu: "A Seção de Logística possui qual função essencial?",
+        alts: [
+          "Gerenciar suprimentos, transporte e comunicações",
+          "Comandar todas as equipes de terreno",
+          "Controlar o registro de recursos",
+          "Aprovar táticas operacionais",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 14,
+        enu: "Quando o Comando Unificado é utilizado?",
+        alts: [
+          "Apenas quando o incidente ocorre em área federal",
+          "Quando múltiplas agências têm jurisdição ou responsabilidade",
+          "Quando há mais de 200 vítimas",
+          "Quando o comandante deseja delegar funções",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 15,
+        enu: "O Oficial de Ligações é responsável por:",
+        alts: [
+          "Fazer a ponte com outras agências e instituições",
+          "Assinar todos os formulários",
+          "Definir táticas operacionais",
+          "Fiscalizar o material armazenado na Base",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 16,
+        enu: "A transferência formal de comando deve sempre incluir:",
+        alts: [
+          "Imposição direta e verbal sem registros",
+          "Reunião de passagem com informações críticas e formulário",
+          "Aprovação do setor financeiro",
+          "Autorização do governo local",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 17,
+        enu: "O ICS 204 descreve:",
+        alts: [
+          "Táticas e designações por equipes/divisões",
+          "Croqui da área afetada",
+          "Plano médico e rota de evacuação",
+          "Registro de chegada de recursos",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 18,
+        enu: "A zona quente é definida como:",
+        alts: [
+          "Área livre e totalmente segura",
+          "Área com acesso irrestrito de voluntários",
+          "Área onde há maior risco e necessidade de EPI completo",
+          "Área exclusiva para logística",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 19,
+        enu: "O ICS 205 registra:",
+        alts: [
+          "Deslocamento dos recursos",
+          "Plano de comunicações",
+          "Objetivos estratégicos",
+          "Necessidades financeiras",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 20,
+        enu: "O organograma padrão do SCO contém quatro seções principais. Qual delas é responsável por gastos e contratos?",
+        alts: [
+          "Seção de Logística",
+          "Seção Financeira/Administração",
+          "Seção de Planejamento",
+          "Seção de Operações",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 21,
+        enu: "Qual item NÃO faz parte obrigatória do ICS 201?",
+        alts: [
+          "Croqui da área",
+          "Recursos disponíveis",
+          "Organograma inicial",
+          "Plano médico completo",
+        ],
+        correta: "d",
+      },
+
+      {
+        n: 22,
+        enu: "A principal função da Base de Apoio é:",
+        alts: [
+          "Centralizar suprimentos, equipamentos e apoios logísticos",
+          "Atuar como local de triagem de vítimas",
+          "Servir para atendimento à imprensa",
+          "Ser o ponto de encontro das equipes externas",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 23,
+        enu: "O Acampamento é utilizado principalmente para:",
+        alts: [
+          "Armazenagem de viaturas e equipamentos pesados",
+          "Hospedagem, alimentação e descanso de equipes",
+          "Reunião do Comando Unificado",
+          "Heliponto e operações aéreas",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 24,
+        enu: "A divisão de responsabilidades no SCO impede:",
+        alts: [
+          "Duplicidade de ações e conflitos de autoridade",
+          "O trabalho simultâneo entre equipes",
+          "A troca de informações entre setores",
+          "A atualização do PAI",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 25,
+        enu: "O ICS 211 é usado para:",
+        alts: [
+          "Registrar chegada e status dos recursos",
+          "Definir rotas seguras",
+          "Estabelecer o comando",
+          "Comunicar-se com o público",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 26,
+        enu: "O responsável por estruturar e atualizar o Plano de Ação do Incidente é:",
+        alts: [
+          "Seção de Planejamento",
+          "Oficial de Segurança",
+          "Comandante",
+          "Seção de Logística",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 27,
+        enu: "A comunicação eficiente entre agências depende principalmente de:",
+        alts: [
+          "Equipamentos idênticos",
+          "Terminologia comum e ICS 205",
+          "Uso exclusivo de rádios digitais",
+          "Limitar transmissões ao Comandante",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 28,
+        enu: "O Comando estabelece os objetivos, enquanto a Seção de Operações:",
+        alts: [
+          "Define o cronograma financeiro",
+          "Executa as táticas e ações no terreno",
+          "Organiza estatísticas",
+          "Negocia com a imprensa",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 29,
+        enu: "Qual situação exige ativação imediata do Oficial de Informações ao Público?",
+        alts: [
+          "Poucos recursos logísticos",
+          "Alta presença de mídia ou risco à ordem pública",
+          "Alteração do período operacional",
+          "Entrada de novas viaturas",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 30,
+        enu: "Assinale a opção que melhor descreve 'Cadeia de Comando':",
+        alts: [
+          "Todos respondem ao mesmo chefe",
+          "Cada membro conhece sua linha de supervisão",
+          "Apenas o comandante dá ordens diretas",
+          "A comunicação deve ser totalmente vertical",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 31,
+        enu: "O que diferencia 'Comando Único' de 'Comando Unificado'?",
+        alts: [
+          "O unificado exige apoio logístico adicional",
+          "O único opera com mais de uma agência",
+          "O unificado envolve múltiplas jurisdições trabalhando juntas",
+          "O único só existe em incidentes de pequeno porte",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 32,
+        enu: "A modularidade garante que:",
+        alts: [
+          "A operação não sofra alteração de escala",
+          "Funções sejam ativadas conforme o desenvolvimento do incidente",
+          "Cada órgão trabalhe de forma isolada",
+          "Sempre exista um organograma completo",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 33,
+        enu: "O ICS 215 é utilizado para:",
+        alts: [
+          "Planejar necessidades e distribuição de recursos",
+          "Controlar chegada de equipes",
+          "Registrar croqui",
+          "Estabelecer o comando",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 34,
+        enu: "A participação do Oficial de Segurança no PAI ocorre porque:",
+        alts: [
+          "Precisa autorizar o uso de recursos financeiros",
+          "Ele aprova as táticas antes da execução",
+          "As ações precisam conter medidas de mitigação de risco",
+          "Somente ele pode liberar EPIs",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 35,
+        enu: "A zona morna é usada principalmente para:",
+        alts: [
+          "Descontaminação e transição de equipes",
+          "Descanso e alimentação",
+          "Atendimento à imprensa",
+          "Hospedagem do comando",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 36,
+        enu: "A falta de terminologia comum normalmente resulta em:",
+        alts: [
+          "Maior rapidez no gerenciamento",
+          "Conflitos entre agências e erros táticos",
+          "Organização modular aprimorada",
+          "Ampla amplitude de controle",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 37,
+        enu: "Qual seção deve ser ativada para garantir combustível, alimentação e transporte?",
+        alts: ["Operações", "Planejamento", "Logística", "Administração"],
+        correta: "c",
+      },
+
+      {
+        n: 38,
+        enu: "O ICS 207 serve para:",
+        alts: [
+          "Planejar comunicações",
+          "Mapear vítimas",
+          "Apresentar o organograma completo do incidente",
+          "Registrar chegada de recursos",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 39,
+        enu: "A principal responsabilidade do Comando é:",
+        alts: [
+          "Emitir boletins de imprensa",
+          "Garantir segurança das equipes e definir prioridades",
+          "Cuidar dos recursos logísticos",
+          "Fazer registro financeiro",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 40,
+        enu: "Quando o PAI pode ser verbal?",
+        alts: [
+          "Apenas em incidentes estaduais",
+          "Somente se houver mais de uma agência",
+          "Nos estágios iniciais do incidente",
+          "Nunca: deve ser sempre escrito",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 41,
+        enu: "Qual órgão é responsável por integrar informações de múltiplas fontes para apoiar o Comando?",
+        alts: [
+          "Seção de Operações",
+          "Seção de Planejamento",
+          "Oficial de Ligações",
+          "Base de Apoio",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 42,
+        enu: "A falta de amplitude de controle adequada gera:",
+        alts: [
+          "Melhor supervisão",
+          "Sobrecarga e perda de controle tático",
+          "Menos necessidade de formular PAI",
+          "Comunicação automática entre setores",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 43,
+        enu: "No SCO, qual evento obriga atualização do PAI?",
+        alts: [
+          "Entrada de novo comandante",
+          "Mudança do período operacional",
+          "Definição de nova zona morna",
+          "Chegada da imprensa local",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 44,
+        enu: "O Centro de Informações ao Público é ativado quando:",
+        alts: [
+          "A mídia precisa de respostas coordenadas",
+          "Há mais de 10 vítimas",
+          "O ICS 204 está desatualizado",
+          "A Base não comporta mais recursos",
+        ],
+        correta: "a",
+      },
+
+      {
+        n: 45,
+        enu: "No ICS 201, o croqui serve para:",
+        alts: [
+          "Registrar metas financeiras",
+          "Oferecer visão espacial inicial do incidente",
+          "Definir organograma",
+          "Descrever horários de comunicação",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 46,
+        enu: "Quem define quais seções devem ser ativadas no SCO?",
+        alts: [
+          "Chefe de Logística",
+          "Oficial de Segurança",
+          "Comandante da Operação",
+          "Equipe da Base",
+        ],
+        correta: "c",
+      },
+
+      {
+        n: 47,
+        enu: "A zona fria normalmente abriga:",
+        alts: [
+          "Áreas de descontaminação",
+          "Instalações administrativas e logísticas",
+          "Pontos de máximo risco",
+          "Regiões restritas ao comando",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 48,
+        enu: "O que caracteriza uma operação com 'todos os riscos'?",
+        alts: [
+          "Somente envolve incidentes climáticos",
+          "Pode ser aplicada em qualquer tipo de evento crítico",
+          "Exige manejo químico",
+          "Apenas incêndios estruturais",
+        ],
+        correta: "b",
+      },
+
+      {
+        n: 49,
+        enu: "A identificação da necessidade de recursos futuros é feita em qual formulário?",
+        alts: ["ICS 211", "ICS 204", "ICS 215", "ICS 205"],
+        correta: "c",
+      },
+
+      {
+        n: 50,
+        enu: "A interoperabilidade entre forças no SCO depende principalmente de:",
+        alts: [
+          "Equipamentos padronizados",
+          "Terminologia comum e planejamento conjunto",
+          "Uso exclusivo de rádios criptografados",
+          "Apenas comandos unificados",
+        ],
+        correta: "b",
+      }
+
+    ];
+
+
+    const lista = document.getElementById("lista");
+
+    function render() {
+      lista.innerHTML = "";
+      for (const q of questoes) {
+        const div = document.createElement("div");
+        div.className = "q";
+        div.id = `q${q.n}`;
+        div.innerHTML = `
+                <div class="q-head">
+                  <div class="q-title"><span class="chip">${q.n}</span> ${q.enu}</div>
+                  <button class="btn" data-action="verificar">Verificar</button>
+
+                </div>
+                <div class="q-body" role="group" aria-label="Questão ${q.n}"></div>
+                <div class="status"></div>
+              `;
+
+        const body = div.querySelector(".q-body");
+        if (q.vf) {
+          ["V", "F"].forEach((val) => {
+            const label = document.createElement("label");
+            label.className = "alt";
+            label.innerHTML = `<input type="radio" name="q${q.n}" value="${val}"> ${val}`;
+            body.appendChild(label);
+          });
+        } else {
+          const letras = ["a", "b", "c", "d"];
+          q.alts.forEach((txt, idx) => {
+            const letra = letras[idx];
+            const label = document.createElement("label");
+            label.className = "alt";
+            label.innerHTML = `<input type="radio" name="q${q.n}" value="${letra}"> (${letra}) ${txt}`;
+            body.appendChild(label);
+          });
+        }
+        lista.appendChild(div);
+      }
+
+      lista.addEventListener("change", (e) => {
+        const lab = e.target?.closest?.(".alt");
+        if (lab) {
+          const group = lab.parentElement;
+          group
+            .querySelectorAll(".alt")
+            .forEach((x) => x.classList.remove("sel"));
+          lab.classList.add("sel");
+        }
+      });
+
+      lista.addEventListener("click", (e) => {
+        const btn = e.target.closest('button[data-action="verificar"]');
+        if (!btn) return;
+        const card = btn.closest(".q");
+        const n = Number(card.id.replace("q", ""));
+        verificar(n);
+        atualizarPlacar();
+      });
+    }
+
+    function verificar(n) {
+      const q = questoes.find((x) => x.n === n);
+      const card = document.getElementById(`q${n}`);
+      const status = card.querySelector(".status");
+      const marcada = card.querySelector("input:checked");
+      card.classList.remove("ok-bg", "bad-bg");
+      status.className = "status";
+      if (!marcada) {
+        status.textContent = "Não respondida.";
+        return false;
+      }
+      const val = marcada.value.toLowerCase();
+      const ok = (q.vf ? val.toUpperCase() : val) === q.correta;
+      if (ok) {
+        card.classList.add("ok-bg");
+        status.classList.add("ok");
+        status.textContent = "✔ Correto";
+      } else {
+        card.classList.add("bad-bg");
+        status.classList.add("bad");
+        if (q.vf) {
+          status.textContent = `✖ Incorreto. Correto: ${q.correta}`;
+        } else {
+          const letras = ["a", "b", "c", "d"];
+          const idx = letras.indexOf(q.correta);
+          const textoCorreto = q.alts[idx];
+          status.textContent = `✖ Incorreto. Correto: (${q.correta}) ${textoCorreto}`;
+        }
+      }
+      return ok;
+    }
+
+    function verificarTudo() {
+      let withKey = 0,
+        correct = 0;
+      for (const q of questoes) {
+        withKey++;
+        if (verificar(q.n)) correct++;
+      }
+      atualizarPlacar(correct, withKey);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function atualizarPlacar(forceCorrect, forceTotal) {
+      let total = forceTotal ?? questoes.length;
+      let correct =
+        forceCorrect ??
+        Array.from(document.querySelectorAll(".status.ok")).length;
+      document.getElementById(
+        "score"
+      ).textContent = `Acertos: ${correct}/${total}`;
+      const ap = total ? Math.round((correct / total) * 100) : 0;
+      document.getElementById(
+        "aproveitamento"
+      ).textContent = `Aproveitamento: ${ap}%`;
+    }
+
+    function resetar() {
+      document
+        .querySelectorAll('input[type="radio"]')
+        .forEach((i) => (i.checked = false));
+      document
+        .querySelectorAll(".alt")
+        .forEach((l) => l.classList.remove("sel"));
+      document
+        .querySelectorAll(".q")
+        .forEach((c) => c.classList.remove("ok-bg", "bad-bg"));
+      document.querySelectorAll(".status").forEach((s) => {
+        s.className = "status";
+        s.textContent = "";
+      });
+      atualizarPlacar(0, questoes.length);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function exportCSV() {
+      const linhas = [
+        ["#", "Enunciado", "Resposta", "Gabarito", "Resultado"],
+      ];
+      for (const q of questoes) {
+        const card = document.getElementById(`q${q.n}`);
+        const marcada = card.querySelector("input:checked");
+        let resp = marcada ? marcada.value.toUpperCase() : "";
+        let gab = q.vf ? q.correta : q.correta.toUpperCase();
+        let resultado = card.querySelector(".status").classList.contains("ok")
+          ? "Correto"
+          : marcada
+            ? "Incorreto"
+            : "Não respondida";
+        linhas.push([
+          q.n,
+          q.enu.replaceAll("\n", " ").trim(),
+          resp,
+          gab,
+          resultado,
+        ]);
+      }
+      const csv = linhas
+        .map((r) =>
+          r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")
+        )
+        .join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "resultado_simulado_dh.csv";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+    }
+
+    // Render e binds iniciais
+    render();
+    atualizarPlacar(0, questoes.length);
+
+    document
+      .getElementById("btnCheckAll")
+      .addEventListener("click", verificarTudo);
+    document.getElementById("btnReset").addEventListener("click", resetar);
+    document.getElementById("btnExport").addEventListener("click", exportCSV);
+  </script>
+</body>
+
+</html>
